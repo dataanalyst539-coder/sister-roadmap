@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sister's Roadmap 🎓</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #090d18; color: #dde6f0; min-height: 100vh; }
+
+  /* Header */
+  .header { background: linear-gradient(160deg,#0e1628,#090d18); padding: 18px 16px 14px; border-bottom: 1px solid #16243a; }
+  .header-inner { max-width: 680px; margin: 0 auto; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .eyebrow { font-size: 10px; letter-spacing: 3px; color: #4d7dba; text-transform: uppercase; margin-bottom: 4px; }
+  .title { font-size: 18px; font-weight: 800; color: #fff; }
+  .subtitle { font-size: 11px; color: #4a6a88; margin-top: 3px; }
+  .global-pct { font-size: 24px; font-weight: 900; color: #7dd3fc; text-align: right; }
+  .global-sub { font-size: 10px; color: #3a5272; text-align: right; }
+  .save-msg { font-size: 10px; color: #22c55e; text-align: right; margin-top: 2px; min-height: 14px; }
+  .progress-bar-bg { margin-top: 10px; background: #0a1020; border-radius: 4px; height: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg,#3b82f6,#7dd3fc); border-radius: 4px; transition: width 0.4s; }
+  .sync-note { font-size: 10px; color: #2a4060; margin-top: 5px; }
+  .tag-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: #0c1626; }
+
+  /* Phase tabs */
+  .phase-tabs { background: #0b1020; border-bottom: 1px solid #141e30; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .phase-tabs-inner { display: flex; min-width: max-content; padding: 0 10px; }
+  .phase-btn { padding: 10px 13px; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; min-width: 84px; text-align: center; transition: all 0.15s; }
+  .phase-btn .pb-label { font-size: 11px; font-weight: 700; }
+  .phase-btn .pb-count { font-size: 9px; margin-top: 2px; }
+
+  /* Main */
+  .main { max-width: 680px; margin: 0 auto; padding: 14px 13px 60px; }
+
+  /* Phase header */
+  .phase-header { border-radius: 12px; padding: 13px 15px; margin-bottom: 12px; }
+  .ph-top { display: flex; justify-content: space-between; align-items: center; }
+  .ph-period { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 3px; }
+  .ph-theme { font-size: 15px; font-weight: 700; color: #d0e0f0; }
+  .ph-pct { font-size: 24px; font-weight: 900; }
+  .ph-bar-bg { margin-top: 9px; background: #07101e; border-radius: 4px; height: 4px; overflow: hidden; }
+  .ph-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+
+  /* Cat tabs */
+  .cat-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .cat-btn { padding: 6px 12px; border-radius: 20px; border: 1px solid #141e30; background: #0a1020; color: #3d5272; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; transition: all 0.15s; }
+  .cat-btn.active { background: #0e1e34; }
+
+  /* Task card */
+  .task-card { border-radius: 10px; padding: 11px 13px; margin-bottom: 7px; transition: all 0.15s; }
+  .task-row { display: flex; gap: 10px; align-items: flex-start; }
+  .check-circle { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; cursor: pointer; border: 2px solid #333; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; transition: all 0.15s; }
+  .task-text { flex: 1; font-size: 13px; line-height: 1.6; cursor: pointer; }
+  .task-note-box { margin-top: 6px; background: #0a1828; border-left: 2px solid #2d5a8e; border-radius: 4px; padding: 6px 9px; font-size: 12px; color: #6a90b8; line-height: 1.5; }
+  .add-note-btn { margin-top: 5px; background: none; border: none; cursor: pointer; font-size: 11px; padding: 0; text-decoration: underline; }
+
+  /* Bottom tip */
+  .tip-box { margin-top: 16px; background: #0a1020; border: 1px solid #14203a; border-radius: 10px; padding: 13px; }
+  .tip-label { font-size: 10px; color: #4d7dba; margin-bottom: 7px; letter-spacing: 1px; }
+  .tip-text { font-size: 12px; color: #4a6a88; line-height: 1.75; }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal { background: #0e1a2e; border: 1px solid #2d5a8e; border-radius: 14px; padding: 20px; width: 100%; max-width: 420px; }
+  .modal-title { font-size: 14px; color: #7dd3fc; margin-bottom: 10px; font-weight: 700; }
+  .modal textarea { width: 100%; min-height: 110px; background: #07101e; border: 1px solid #1e3050; border-radius: 8px; color: #c0d8f0; font-size: 13px; padding: 10px; resize: vertical; font-family: inherit; outline: none; }
+  .modal-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-save { flex: 1; padding: 9px; background: #1e3a5f; border: none; border-radius: 8px; color: #7dd3fc; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .btn-cancel { flex: 1; padding: 9px; background: #141e2e; border: 1px solid #1e2e40; border-radius: 8px; color: #5a7898; cursor: pointer; font-size: 13px; }
+
+  /* Loading */
+  .loading { display: flex; align-items: center; justify-content: center; min-height: 100vh; color: #4d7dba; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="lock-screen" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#090d18;flex-direction:column;gap:16px;padding:20px"><div style="font-size:36px">🔒</div><div style="font-size:18px;font-weight:800;color:#fff">Sister's Roadmap</div><div style="font-size:12px;color:#4a6a88;margin-bottom:4px">Enter password to continue</div><input id="pwd-input" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkPwd()" style="width:100%;max-width:300px;padding:12px 16px;background:#0e1a2e;border:1px solid #2d5a8e;border-radius:10px;color:#c0d8f0;font-size:14px;outline:none;font-family:inherit;text-align:center"/><button onclick="checkPwd()" style="width:100%;max-width:300px;padding:11px;background:#1e3a5f;border:none;border-radius:10px;color:#7dd3fc;font-weight:700;font-size:14px;cursor:pointer">Unlock 🔓</button><div id="pwd-err" style="font-size:12px;color:#ef4444;min-height:16px"></div></div><div id="loading" class="loading" style="display:none">Loading your plan... ⏳</div>
+<div id="app" style="display:none"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────
+const STORAGE_KEY = "sister-roadmap-v2";
+
+const weeks = [
+  {
+    label:"Week 1–2", period:"June 20 – July 4, 2026", theme:"Launch Everything", color:"#ef4444",
+    tasks:{
+      scholarship:["Register on studyinchina.csc.edu.cn (Type B)","Check remaining CSC 2026 university slots","Check CSCA exam at csca.cn","Apply to Saudi Arabia universities (OPEN NOW)","Email copy to parepriyadh@mofa.gov.pk after Saudi applications"],
+      issb:["Start running 2–3 km daily","Begin 20 push-ups + 10 pull-ups daily","Download ISSB past psychology tests","Read one newspaper daily for current affairs"],
+      ielts:["Download Cambridge IELTS books (free PDFs)","Take a practice test — find current level","Identify weak areas: Reading/Writing/Listening/Speaking","Set study schedule: 1.5 hrs/day"],
+      university:["Register on NAT (NTS) portal — nts.org.pk (needed for COMSATS)","Register for Bahria University entry test — bahria.edu.pk/admissions","Register for Air University entry test — au.edu.pk","Check COMSATS Wah deadline: Aug 11, 2026 — cuiwah.edu.pk","Check Air University Islamabad deadline and test dates"],
+      docs:["Collect FA/FSc transcripts","Get CNIC copy + passport copy","Get 6 passport-sized photos","Start writing personal statement draft"]
+    }
+  },
+  {
+    label:"Week 3–4", period:"July 5 – July 18, 2026", theme:"Build Momentum", color:"#f97316",
+    tasks:{
+      scholarship:["Finalize personal statement / study plan","Apply to 3–5 Chinese universities via CSC portal","Research Brunei BDGS 2027 at mfa.gov.bn","Check Hungary HAT/USAT test dates at hec.gov.pk"],
+      issb:["Running: increase to 3–4 km non-stop","Practice group discussion topics (AI, economy)","Buy/download ISSB preparation book","Work on posture, eye contact, confident speaking"],
+      ielts:["Reading practice daily (1 full passage)","Listening practice 4x per week","Write 1 Task 1 + 1 Task 2 essay per week","Learn 10 new vocabulary words daily"],
+      university:["Give NAT test (NTS) — score valid 1 year, needed for COMSATS Wah + ISB","Give Bahria University entry test (CBT) — score needed for BU admission","Give Air University entry test — check au.edu.pk for schedule","Apply online to COMSATS Wah — admissions.comsats.edu.pk (deadline Aug 11)","Apply online to COMSATS Islamabad — deadline July 8, SEATS GO FAST"],
+      docs:["Finalize personal statement — get reviewed","Get documents attested from school/college","Prepare digital folder with all scanned docs"]
+    }
+  },
+  {
+    label:"Month 2", period:"July 19 – Aug 19, 2026", theme:"Intensify + Submit", color:"#f59e0b",
+    tasks:{
+      scholarship:["Submit all pending CSC applications before August","Monitor Saudi application status","Research Korea GKS 2027 at studyinkorea.go.kr","Set reminder: Korea opens Sep 2026","Add 2nd year result to applications if received"],
+      issb:["Running: 5 km target under 28 minutes","Practice ISSB intelligence tests (verbal, non-verbal)","Mock group discussions with friends/family","Work on leadership scenarios + quick decisions"],
+      ielts:["Full mock IELTS under timed conditions","Focus on weak area from Week 1","Speaking: record yourself, listen, improve","Target: 6.0+ band in mock by end of month"],
+      university:["Apply to Air University Islamabad — au.edu.pk/admissions","Apply to Bahria University Islamabad — bahria.edu.pk (Fatima Girls Hostel available)","Check COMSATS merit lists — first list fills BS CS fast","Apply for hostel at whichever university offers admission FIRST","If COMSATS ISB offers admission — pay fee immediately, seats gone fast"],
+      docs:["Book IELTS exam for Sep or Oct 2026","Prepare Korea GKS document folder"]
+    }
+  },
+  {
+    label:"Month 3", period:"Aug 20 – Sep 20, 2026", theme:"Korea + IELTS Exam", color:"#22c55e",
+    tasks:{
+      scholarship:["🇰🇷 Korea GKS 2027 opens Sep–Oct — APPLY IMMEDIATELY","Write strong Korea personal statement","Watch hec.gov.pk for Hungary 2027 announcement","Monitor all pending applications"],
+      issb:["Full fitness: 5 km run + obstacles + team tasks","Practice command tasks and leadership","Current affairs: 30 min daily","Mock ISSB sessions if center nearby"],
+      ielts:["Give IELTS exam (Sep or Oct)","Target band: 6.0–6.5","Add score to Korea GKS application","If score low — plan retake Dec 2026"],
+      university:["University semester starts ~Sep 2026 — attend classes, build CGPA","Strong CGPA = stronger scholarship applications later","Join CS society / tech clubs on campus — builds confidence for ISSB + interviews","Get to know 2 professors well — they write scholarship recommendation letters"],
+      docs:["Add 2nd year result to all applications","Update personal statement with IELTS score"]
+    }
+  },
+  {
+    label:"Month 4–5", period:"Sep 21 – Nov 20, 2026", theme:"Europe Prep + ISSB Ready", color:"#3b82f6",
+    tasks:{
+      scholarship:["🇭🇺 Apply Hungary Stipendium Hungaricum (check HEC)","🇪🇺 Research Erasmus Mundus EMAI (Master's future)","🇧🇳 Apply Brunei BDGS if announced","Research Turkish universities for Jan 2027"],
+      issb:["If ISSB call letter received — full prep mode","Peak fitness: 5 km under 25 min, obstacle ready","Final psychology test practice","Confidence + communication at highest level"],
+      ielts:["Retake if needed — give Nov/Dec","Use score for Hungary + Erasmus applications"],
+      university:["First semester exams — aim 3.0+ CGPA minimum, 3.5+ ideal","Apply for university need-based / merit scholarship (Ehsaas, HEC, internal)","CGPA above 3.5 = merit scholarship = fees reduced significantly","Participate in at least 1 hackathon or tech event — adds to scholarship profile"],
+      docs:["Prepare Turkey Bursları folder (deadline Jan 2027)","Research 12 Turkish university preferences"]
+    }
+  },
+  {
+    label:"Month 6", period:"Nov 21 – Dec 31, 2026", theme:"Turkey + HEC China — BIG MONTH", color:"#8b5cf6",
+    tasks:{
+      scholarship:["🇹🇷 Turkey Bursları prep — deadline Feb 20, 2027","🇨🇳 HEC China 2027 opens December — APPLY DAY ONE","Register for HAT/USAT test at hec.gov.pk","Confirm all pending application results"],
+      issb:["Continue daily fitness — never stop","Stay updated on ISSB intake announcements","If selected — proceed. Keep door open."],
+      ielts:["Score should be in hand by now","Use for Turkey + HEC China + remaining apps"],
+      university:["Second semester starts — maintain or improve CGPA","Ask a professor to write recommendation letter for scholarship applications","Share Turkey Bursları + HEC China applications with professor for endorsement","If university scholarship awarded — fees drop significantly, less burden on family"],
+      docs:["Complete Turkey application (12 university choices)","Complete HEC China application day it opens"]
+    }
+  },
+  {
+    label:"Jan 2027+", period:"January 2027 onward", theme:"Turkey Deadline + Results Season", color:"#ec4899",
+    tasks:{
+      scholarship:["🇹🇷 Turkey opens Jan 10 → submit by Feb 20. NO EXTENSIONS.","🇨🇳 CSC 2027 direct university apps open Jan–Apr","Wait for Korea GKS results (Mar–May 2027)","Wait for China CSC results (Jun–Jul 2027)","🇯🇵 Begin MEXT 2028 prep — pk.emb-japan.go.jp"],
+      issb:["If no scholarship yet — push ISSB harder","Army tech corps (Signals, EME) values CS background","Not plan B — parallel career option"],
+      ielts:["6.5+: start Erasmus Mundus research for 2028","7.0+: UK, Australia, Canada doors open"],
+      university:["If scholarship comes through abroad — take gap/leave from Pakistani uni","If ISSB selected — take leave/defer semester (most unis allow this)","If staying in Pakistan — 2nd year: aim for research project, publication, internship","A good Pakistani CS degree + foreign scholarship at Master's = strong global career"],
+      docs:["Keep all documents updated","Add new results, certificates, achievements"]
+    }
+  }
+];
+
+const categories = [
+  { key:"scholarship", label:"🎓 Scholarship", color:"#7dd3fc" },
+  { key:"university",  label:"🏛️ Pak Uni",     color:"#fb923c" },
+  { key:"issb",        label:"⚔️ ISSB",        color:"#86efac" },
+  { key:"ielts",       label:"📝 IELTS",        color:"#fde68a" },
+  { key:"docs",        label:"📁 Documents",    color:"#c4b5fd" }
+];
+
+// ─── STATE ───────────────────────────────────────────────
+let checked = {};
+let notes   = {};
+let activeWeek = 0;
+let activeCat  = "scholarship";
+let editingKey = null;
+let saveTimer  = null;
+
+// ─── STORAGE (localStorage for GitHub Pages) ─────────────
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      checked = d.checked || {};
+      notes   = d.notes   || {};
+    }
+  } catch(e) {}
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ checked, notes }));
+    showSaveMsg("Saved ✓");
+  } catch(e) {
+    showSaveMsg("Save failed");
+  }
+}
+
+function showSaveMsg(msg) {
+  const el = document.getElementById("save-msg");
+  if (el) { el.textContent = msg; clearTimeout(saveTimer); saveTimer = setTimeout(() => { el.textContent = ""; }, 1800); }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function completedCount(wi) {
+  const w = weeks[wi];
+  return Object.keys(w.tasks).reduce((acc, cat) =>
+    acc + w.tasks[cat].filter((_, i) => checked[`${wi}-${cat}-${i}`]).length, 0);
+}
+function totalCount(wi) {
+  return Object.values(weeks[wi].tasks).flat().length;
+}
+function globalDone() { return weeks.reduce((a,_,i) => a + completedCount(i), 0); }
+function globalTotal(){ return weeks.reduce((a,_,i) => a + totalCount(i), 0); }
+
+// ─── RENDER ──────────────────────────────────────────────
+function render() {
+  const gd = globalDone(), gt = globalTotal(), gp = Math.round(gd/gt*100);
+  const w = weeks[activeWeek];
+  const wd = completedCount(activeWeek), wt = totalCount(activeWeek), wp = Math.round(wd/wt*100);
+  const cat = categories.find(c => c.key === activeCat);
+
+  // Phase tab buttons
+  const phaseBtns = weeks.map((wk,i) => {
+    const d = completedCount(i), t = totalCount(i);
+    const active = i === activeWeek;
+    const doneAll = d === t;
+    return `<button class="phase-btn" onclick="switchWeek(${i})" style="border-bottom-color:${active ? wk.color : 'transparent'}">
+      <div class="pb-label" style="color:${active ? wk.color : '#3d5272'}">${wk.label}</div>
+      <div class="pb-count" style="color:${doneAll ? '#22c55e' : (active ? '#5a7898' : '#2a3a50')}">${doneAll && t>0 ? '✓ done' : d+'/'+t}</div>
+    </button>`;
+  }).join('');
+
+  // Category tab buttons
+  const catBtns = categories.map(c => `
+    <button class="cat-btn ${c.key === activeCat ? 'active' : ''}"
+      style="color:${c.key===activeCat ? c.color : '#3d5272'}; border-color:${c.key===activeCat ? c.color+'55' : '#141e30'}"
+      onclick="switchCat('${c.key}')">${c.label}</button>
+  `).join('');
+
+  // Tasks
+  const taskList = (w.tasks[activeCat] || []).map((task, i) => {
+    const key = `${activeWeek}-${activeCat}-${i}`;
+    const isChecked = !!checked[key];
+    const taskNote  = notes[key] || "";
+    return `
+      <div class="task-card" style="background:${isChecked ? '#09180e' : '#0c1220'}; border:1px solid ${isChecked ? '#1a4a2a' : '#14202e'}">
+        <div class="task-row">
+          <div class="check-circle" onclick="toggleCheck('${key}')"
+            style="background:${isChecked ? '#22c55e' : '#0a1020'}; border-color:${isChecked ? '#22c55e' : cat.color+'55'}">
+            ${isChecked ? '✓' : ''}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="task-text" onclick="toggleCheck('${key}')"
+              style="color:${isChecked ? '#3a6a4a' : '#b0c8e0'}; text-decoration:${isChecked ? 'line-through' : 'none'}">
+              ${task}
+            </div>
+            ${taskNote ? `<div class="task-note-box">📝 ${escHtml(taskNote)}</div>` : ''}
+            <button class="add-note-btn" onclick="openNote('${key}')"
+              style="color:${taskNote ? '#4d7dba' : '#2a3a50'}">
+              ${taskNote ? '✏️ Edit note' : '+ Add note'}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+    <!-- Header -->
+    <div class="header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div>
+            <div class="eyebrow">Roadmap · June 20, 2026</div>
+            <div class="title">Sister's 6-Month Plan 🎓</div>
+            <div class="subtitle">Scholarships + ISSB + IELTS — all three parallel</div>
+          </div>
+          <div>
+            <div class="global-pct">${gp}%</div>
+            <div class="global-sub">${gd}/${gt} tasks</div>
+            <div class="save-msg" id="save-msg"></div>
+          </div>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${gp}%"></div></div>
+        <div class="sync-note">✓ Progress saves to this device automatically</div>
+        <div class="tag-row">
+          <span class="tag" style="border:1px solid #22c55e33;color:#22c55e">No Bank Stmt Needed</span>
+          <span class="tag" style="border:1px solid #7dd3fc33;color:#7dd3fc">7 Countries</span>
+          <span class="tag" style="border:1px solid #fde68a33;color:#fde68a">Bachelor's Focus</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase tabs -->
+    <div class="phase-tabs"><div class="phase-tabs-inner">${phaseBtns}</div></div>
+
+    <!-- Main content -->
+    <div class="main">
+      <!-- Phase header -->
+      <div class="phase-header" style="background:#0c1626;border:1px solid ${w.color}33">
+        <div class="ph-top">
+          <div>
+            <div class="ph-period" style="color:${w.color}">${w.period}</div>
+            <div class="ph-theme">${w.theme}</div>
+          </div>
+          <div class="ph-pct" style="color:${w.color}">${wp}%</div>
+        </div>
+        <div class="ph-bar-bg"><div class="ph-bar-fill" style="width:${wp}%;background:${w.color}"></div></div>
+      </div>
+
+      <!-- Category tabs -->
+      <div class="cat-tabs">${catBtns}</div>
+
+      <!-- Tasks -->
+      ${taskList}
+
+      <!-- Tip -->
+      <div class="tip-box">
+        <div class="tip-label">💡 THREE TRACKS — ALL PARALLEL</div>
+        <div class="tip-text">
+          <span style="color:#7dd3fc">Scholarships</span> → apply then wait. No daily action after submit.<br>
+          <span style="color:#86efac">ISSB</span> → needs daily physical + mental work. Can't cram.<br>
+          <span style="color:#fde68a">IELTS</span> → 1.5 hrs/day for 2–3 months. Fits alongside both.<br><br>
+          <span style="color:#3a5272">If scholarships fail → ISSB ready. If ISSB delayed → scholarships ready. IELTS boosts both.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Note Modal -->
+    ${editingKey !== null ? `
+    <div class="modal-bg" onclick="closeNoteIfBg(event)">
+      <div class="modal">
+        <div class="modal-title">📝 Add / Edit Note</div>
+        <textarea id="note-input" placeholder="e.g. Applied on June 21, link saved, waiting for reply...">${escHtml(notes[editingKey]||'')}</textarea>
+        <div class="modal-btns">
+          <button class="btn-save" onclick="saveNote()">Save Note</button>
+          <button class="btn-cancel" onclick="closeNote()">Cancel</button>
+        </div>
+      </div>
+    </div>` : ''}
+  `;
+
+  // Focus textarea if modal open
+  if (editingKey !== null) {
+    const ta = document.getElementById('note-input');
+    if (ta) { ta.focus(); ta.selectionStart = ta.value.length; }
+  }
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────
+function switchWeek(i) { activeWeek = i; activeCat = "scholarship"; render(); }
+function switchCat(k)  { activeCat = k; render(); }
+
+function toggleCheck(key) {
+  checked[key] = !checked[key];
+  saveData();
+  render();
+}
+
+function openNote(key) { editingKey = key; render(); }
+function closeNote()   { editingKey = null; render(); }
+function closeNoteIfBg(e) { if (e.target.classList.contains('modal-bg')) closeNote(); }
+
+function saveNote() {
+  const val = (document.getElementById('note-input')?.value || '').trim();
+  if (val) notes[editingKey] = val;
+  else delete notes[editingKey];
+  editingKey = null;
+  saveData();
+  render();
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── KEYBOARD ────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (editingKey !== null) {
+    if (e.key === 'Escape') closeNote();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) saveNote();
+  }
+});
+
+// ─── PASSWORD ────────────────────────────────────────────
+const CORRECT_PWD = "AyeshaPlanSecret123@";
+
+function checkPwd() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === CORRECT_PWD) {
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('loading').style.display = 'flex';
+    setTimeout(() => {
+      loadData();
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      render();
+    }, 400);
+  } else {
+    const err = document.getElementById('pwd-err');
+    err.textContent = 'Wrong password. Try again.';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+    setTimeout(() => { err.textContent = ''; }, 2000);
+  }
+}
+
+// ─── BOOT ────────────────────────────────────────────────
+// Show lock screen on load — do nothing else
+document.getElementById('pwd-input').focus();
+</script>
+</body>
+</html>
